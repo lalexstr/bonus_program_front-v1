@@ -1,5 +1,6 @@
 import axios from 'axios'
 import API_ENDPOINTS from '@/config/api'
+import storage from '@/utils/storage'
 
 const api = axios.create({
   timeout: 10000,
@@ -11,7 +12,7 @@ const api = axios.create({
 // Добавляем токен к каждому запросу
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token')
+    const token = storage.getToken()
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }

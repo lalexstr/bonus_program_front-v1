@@ -1,5 +1,6 @@
 import axios from 'axios'
 import API_ENDPOINTS from '@/config/api'
+import storage from '@/utils/storage'
 
 const api = axios.create({
   timeout: 10000,
@@ -11,7 +12,7 @@ const api = axios.create({
 // Добавляем токен к каждому запросу
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token')
+    const token = storage.getToken()
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
@@ -28,8 +29,7 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       // Если токен истек или недействителен, разлогиниваем пользователя
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
+      storage.clear()
       window.location.reload()
     }
     return Promise.reject(error)
@@ -76,7 +76,7 @@ export const bonusService = {
   },
 
   async addBonus({ qrCode, amount }) {
-    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    const user = storage.getUser() || {}
     
     if (user.role !== 'admin' && user.role !== 'super_admin') {
       throw new Error('Требуются права администратора')
@@ -104,7 +104,7 @@ export const bonusService = {
   },
 
   async calculateRedeem({ qrCode, amount }) {
-    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    const user = storage.getUser() || {}
     
     if (user.role !== 'admin' && user.role !== 'super_admin') {
       throw new Error('Требуются права администратора')
@@ -130,7 +130,7 @@ export const bonusService = {
   },
 
   async redeemBonus({ qrCode, amount, bonusAmount }) {
-    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    const user = storage.getUser() || {}
     
     if (user.role !== 'admin' && user.role !== 'super_admin') {
       throw new Error('Требуются права администратора')

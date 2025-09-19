@@ -1,5 +1,6 @@
 import axios from 'axios'
 import API_ENDPOINTS from '@/config/api'
+import storage from '@/utils/storage'
 
 // Создаем экземпляр axios с базовой конфигурацией
 const api = axios.create({
@@ -12,7 +13,7 @@ const api = axios.create({
 // Добавляем перехватчик для добавления токена к запросам
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token')
+    const token = storage.getToken()
     if (token) {
       config.headers.Authorization = `Bearer ${token}`
     }
@@ -61,11 +62,11 @@ export const authService = {
   },
 
   logout() {
-    localStorage.removeItem('token')
+    storage.clear()
   },
 
   isAuthenticated() {
-    const token = localStorage.getItem('token')
+    const token = storage.getToken()
     if (!token) return false
 
     // Здесь можно добавить проверку срока действия токена, если он содержит эту информацию
@@ -83,7 +84,7 @@ export const authService = {
   },
 
   getToken() {
-    return localStorage.getItem('token')
+    return storage.getToken()
   }
 }
 
